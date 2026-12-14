@@ -1,184 +1,118 @@
-# 👥 API REST de Usuarios
+# 📦 Gestión de Artículos
 
-API REST hecha con **PHP y MySQL** que permite crear, consultar, actualizar y eliminar usuarios (CRUD). El proyecto incluye dos formas de probarla: una **interfaz web** (`index.html`) y un **cliente de consola en Python** (`test.py`).
+Aplicación web sencilla para administrar el inventario de artículos de una bodega. Permite **crear, consultar, editar y borrar** artículos (CRUD) desde una sola página, usando PHP y MySQL.
 
 ## ✨ Características
 
-- API REST con respuestas en formato JSON.
-- Operaciones CRUD completas sobre la tabla `usuarios`.
-- Conexión a MySQL con **PDO** y **consultas preparadas**.
-- Códigos de estado HTTP apropiados (`200`, `201`, `400`, `404`, `405`, `500`).
-- Validación de datos obligatorios y de correo duplicado.
-- Cliente web para listar, crear y eliminar usuarios.
-- Cliente de consola con menú interactivo para probar todos los endpoints.
+- Registro de artículos con nombre, marca, cantidad y bodega.
+- Código autoincremental y fecha de creación generados automáticamente por la base de datos.
+- Listado de todos los artículos en una tabla.
+- Edición de un artículo reutilizando el mismo formulario de registro.
+- Borrado de artículos desde la tabla.
+- Despliegue automático a AlwaysData con GitHub Actions cada vez que se hace push a `main`.
 
 ## 🛠️ Tecnologías
 
-| Componente | Tecnología |
+| Capa | Tecnología |
 | --- | --- |
-| API | PHP con PDO |
-| Base de datos | MySQL / MariaDB |
-| Cliente web | HTML, CSS y JavaScript (`fetch`) |
-| Cliente de consola | Python 3 con la librería `requests` |
+| Backend | PHP (extensión `mysqli`) |
+| Base de datos | MySQL |
+| Frontend | HTML, CSS y JavaScript puro |
+| Despliegue | GitHub Actions + FTPS ([FTP-Deploy-Action](https://github.com/SamKirkland/FTP-Deploy-Action)) |
+| Hosting | AlwaysData |
 
 ## 📁 Estructura del proyecto
 
 ```
-api_usuarios/
-├── api_usuarios.php   # API: conexión, funciones CRUD y router por método HTTP
-├── db.sql             # Script para crear la base de datos y la tabla
-├── index.html         # Interfaz web que consume la API
-└── test.py            # Cliente de consola para probar la API
+GestionArticulos/
+├── .github/
+│   └── workflows/
+│       └── deployAlways.yml   # Despliegue automático por FTPS
+├── .gitattributes             # Normalización de saltos de línea
+├── db.sql                     # Script para crear la tabla `articulos`
+└── index.php                  # Aplicación completa (lógica CRUD + interfaz)
 ```
 
-## 🗄️ Base de datos
+## 🗄️ Modelo de datos
 
-Base de datos: `api_usuarios_db`
-
-Tabla `usuarios`:
+Tabla `articulos`:
 
 | Campo | Tipo | Descripción |
 | --- | --- | --- |
-| `id` | `INT AUTO_INCREMENT` (PK) | Identificador del usuario |
-| `nombre` | `VARCHAR(100)` | Nombre completo |
-| `correo` | `VARCHAR(150)` `UNIQUE` | Correo electrónico (no se puede repetir) |
-| `telefono` | `VARCHAR(20)` | Teléfono |
-| `created_at` | `TIMESTAMP` | Fecha de creación (automática) |
+| `codigo` | `INT AUTO_INCREMENT` (PK) | Identificador del artículo |
+| `nombre` | `VARCHAR(100)` | Nombre del artículo |
+| `marca` | `VARCHAR(100)` | Marca |
+| `cantidad` | `INT` | Unidades disponibles |
+| `bodega` | `VARCHAR(100)` | Bodega donde se almacena |
+| `created_at` | `TIMESTAMP` | Fecha de creación (por defecto, la actual) |
 
-## 🚀 Instalación
+## 🚀 Ejecución en local
 
 ### Requisitos
 
-- PHP 7.4 o superior con la extensión `pdo_mysql`.
+- PHP 7.4 o superior con la extensión `mysqli` habilitada.
 - MySQL o MariaDB.
-- Un servidor local como XAMPP, Laragon o WAMP.
-- Python 3 y `requests` (solo para usar `test.py`).
 
 ### Pasos
 
-1. **Copia el proyecto** a la carpeta pública de tu servidor con el nombre `api_usuarios`.
-   Por ejemplo, en XAMPP: `C:\xampp\htdocs\api_usuarios`.
-
-   > El nombre de la carpeta importa: `test.py` usa la URL `http://localhost/api_usuarios/api_usuarios.php`.
-
-2. **Inicia Apache y MySQL** desde el panel de tu servidor local.
-
-3. **Crea la base de datos** importando `db.sql`, ya sea desde phpMyAdmin o por consola:
+1. **Clona el repositorio**
    ```bash
-   mysql -u root -p < db.sql
+   git clone https://github.com/<tu-usuario>/GestionArticulos.git
+   cd GestionArticulos
    ```
 
-4. **Revisa la conexión** en `api_usuarios.php`. Por defecto usa:
+2. **Crea la base de datos y la tabla**
+   ```sql
+   CREATE DATABASE gestionarticulo;
+   USE gestionarticulo;
+   SOURCE db.sql;
+   ```
+
+3. **Configura la conexión** en la parte superior de `index.php`:
    ```php
    $host = "localhost";
-   $db   = "api_usuarios_db";
-   $user = "root";
-   $pass = "";
+   $user = "tu_usuario";
+   $pass = "tu_contraseña";
+   $db   = "gestionarticulo";
    ```
-   Cámbialos si tu MySQL tiene otro usuario o contraseña.
 
-5. **Abre la interfaz web** en <http://localhost/api_usuarios/index.html>.
+4. **Inicia el servidor de PHP**
+   ```bash
+   php -S localhost:8000
+   ```
 
-## 📡 Endpoints
+5. Abre <http://localhost:8000> en el navegador.
 
-URL base: `http://localhost/api_usuarios/api_usuarios.php`
+> También puedes copiar la carpeta dentro de `htdocs` si usas XAMPP, o de `www` si usas Laragon o WAMP.
 
-| Método | URL | Descripción | Cuerpo (JSON) |
-| --- | --- | --- | --- |
-| `GET` | `/api_usuarios.php` | Lista todos los usuarios | — |
-| `GET` | `/api_usuarios.php?id=1` | Obtiene un usuario por su ID | — |
-| `POST` | `/api_usuarios.php` | Crea un usuario | `nombre`, `correo`, `telefono` |
-| `PUT` | `/api_usuarios.php?id=1` | Actualiza un usuario | `nombre`, `correo`, `telefono` |
-| `DELETE` | `/api_usuarios.php?id=1` | Elimina un usuario | — |
+## 🖱️ Uso
 
-### Respuestas
+1. **Agregar:** llena nombre, marca, cantidad y bodega, y pulsa **Guardar**.
+2. **Editar:** pulsa **Editar** en la fila del artículo. Sus datos pasan al formulario; modifícalos y pulsa **Guardar**.
+3. **Borrar:** pulsa **Borrar** en la fila del artículo.
 
-| Código | Cuándo ocurre |
+## ☁️ Despliegue
+
+El archivo `.github/workflows/deployAlways.yml` sube el proyecto por FTPS al servidor de AlwaysData en cada push a la rama `main`, excluyendo `.git/` y `.github/`.
+
+Para que funcione, configura estos **secrets** en el repositorio (*Settings → Secrets and variables → Actions*):
+
+| Secret | Contenido |
 | --- | --- |
-| `200` | Consulta, actualización o eliminación exitosa |
-| `201` | Usuario creado (devuelve su `id`) |
-| `400` | Datos incompletos, correo ya existente o falta el `id` en `PUT`/`DELETE` |
-| `404` | El usuario solicitado no existe |
-| `405` | Método HTTP no permitido |
-| `500` | Error de conexión con la base de datos |
+| `FTP_USERNAME` | Usuario FTP de AlwaysData |
+| `FTP_PASSWORD` | Contraseña FTP de AlwaysData |
 
-### Ejemplos con `curl`
-
-**Crear un usuario**
-```bash
-curl -X POST http://localhost/api_usuarios/api_usuarios.php \
-  -H "Content-Type: application/json" \
-  -d '{"nombre":"Ana Pérez","correo":"ana@correo.com","telefono":"3001234567"}'
-```
-```json
-{ "message": "Usuario creado", "id": "1" }
-```
-
-**Listar usuarios**
-```bash
-curl http://localhost/api_usuarios/api_usuarios.php
-```
-```json
-[
-  {
-    "id": 1,
-    "nombre": "Ana Pérez",
-    "correo": "ana@correo.com",
-    "telefono": "3001234567",
-    "created_at": "2026-05-31 16:30:00"
-  }
-]
-```
-
-**Actualizar un usuario**
-```bash
-curl -X PUT "http://localhost/api_usuarios/api_usuarios.php?id=1" \
-  -H "Content-Type: application/json" \
-  -d '{"nombre":"Ana Gómez","correo":"ana@correo.com","telefono":"3009876543"}'
-```
-
-**Eliminar un usuario**
-```bash
-curl -X DELETE "http://localhost/api_usuarios/api_usuarios.php?id=1"
-```
-
-## 🧪 Cómo probarla
-
-### Interfaz web
-
-Abre `index.html` desde tu servidor local. Desde ahí puedes **crear** usuarios con el formulario, **ver** la lista en la tabla y **eliminarlos** con el botón de cada fila.
-
-### Cliente de consola (Python)
-
-```bash
-pip install requests
-python test.py
-```
-
-Se abre un menú interactivo:
-
-```
-=== MENU API USUARIOS ===
-1. Listar usuarios
-2. Obtener usuario por ID
-3. Crear usuario
-4. Actualizar usuario
-5. Eliminar usuario
-0. Salir
-```
-
-Si tu API no está en `http://localhost/api_usuarios/api_usuarios.php`, cambia la constante `API_URL` al inicio de `test.py`.
+Si usas otro servidor o carpeta, ajusta `server` y `server-dir` en el workflow.
 
 ## 🔧 Mejoras pendientes
 
-- Verificar que el usuario exista antes de actualizar o eliminar (hoy esas operaciones responden éxito aunque el `id` no exista).
-- Manejar el error de correo duplicado también en `PUT`.
-- Validar el formato del correo y del teléfono en el servidor.
-- Agregar la opción de editar usuarios en la interfaz web.
-- Escapar los datos al pintarlos con `innerHTML` en `index.html` para evitar XSS.
-- Mover las credenciales de la base de datos a un archivo de configuración o variables de entorno.
-- Agregar autenticación (por ejemplo, un token) a los endpoints.
-- Añadir paginación al listado de usuarios.
+- Mover las credenciales de la base de datos fuera de `index.php` (variables de entorno o un archivo de configuración que no se suba al repositorio).
+- Usar sentencias preparadas (`prepare` / `bind_param`) en las consultas para evitar inyección SQL.
+- Escapar los datos al mostrarlos (`htmlspecialchars`) para evitar XSS.
+- Pedir confirmación antes de borrar un artículo.
+- Redirigir después de cada operación POST para evitar que se reenvíe el formulario al recargar la página.
+- Validar que la cantidad no sea negativa.
+- Separar la lógica, la conexión y la vista en archivos distintos.
 
 ## 👤 Autor
 
